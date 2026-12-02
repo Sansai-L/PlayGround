@@ -20,10 +20,9 @@ run_timed npm run build -- --base=./
 
 [[ -f "$PROJECT_DIR/dist/index.html" ]] || { echo 'Build did not create dist/index.html.' >&2; exit 1; }
 
-if [[ -n "${OPENCODE_WEB_DIR:-}" ]]; then
-  run_timed mkdir -p "$OPENCODE_WEB_DIR"
-  run_timed node -e 'const fs=require("node:fs");const path=require("node:path");const project=process.argv[1];const directory=path.join(project,"dist");fs.writeFileSync(path.join(process.env.OPENCODE_WEB_DIR,"deployment-output.json"),JSON.stringify({project,directory}));' "$PROJECT_DIR"
-fi
+METADATA_DIR="${OPENCODE_WEB_DIR:-${RUNNER_TEMP:-/home/runner/work/_temp}/omgithub-web}"
+run_timed mkdir -p "$METADATA_DIR"
+run_timed node -e 'const fs=require("node:fs");const path=require("node:path");const project=process.argv[1];const metadataDir=process.argv[2];const directory=path.resolve(project,"dist");fs.writeFileSync(path.join(metadataDir,"deployment-output.json"),JSON.stringify({project,directory}));' "$PROJECT_DIR" "$METADATA_DIR"
 
 # Vite preview serves the generated static bundle and remains in the foreground
 # for the controller-owned tmux app-server session.
